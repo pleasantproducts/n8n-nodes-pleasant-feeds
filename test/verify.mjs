@@ -7,24 +7,23 @@ const { PleasantFeedsApi } = require('../dist/credentials/PleasantFeedsApi.crede
 
 const node = new PleasantFeeds();
 assert.equal(node.description.name, 'pleasantFeeds');
+assert.equal(node.description.usableAsTool, true);
 assert.equal(node.description.properties.find(p => p.name === 'feedDomain').options.length, 7);
 
 const creds = new PleasantFeedsApi();
 assert.equal(creds.name, 'pleasantFeedsApi');
+assert.ok(creds.icon, 'Credentials must declare an icon');
 
 const fakeThis = {
   getInputData: () => [{ json: {} }],
+  getNode: () => ({ name: 'Pleasant Public-Record Feeds', type: 'n8n-nodes-pleasant-feeds.pleasantFeeds', typeVersion: 1 }),
   getNodeParameter: (name) => {
-    const map = { operation: 'getSample', feedDomain: 'seasonalhirefeed.com', state: '', category: '', limit: 3 };
+    const map = { operation: 'getFeedSpec', feedDomain: 'seasonalhirefeed.com', limit: 3, additionalFields: {} };
     return map[name];
   },
   helpers: {
     httpRequest: async (opts) => {
-      const r = await fetch(opts.url, {
-        method: opts.method,
-        headers: opts.headers,
-        body: JSON.stringify(opts.body),
-      });
+      const r = await fetch(opts.url, { method: opts.method });
       assert.equal(r.status, 200);
       return await r.json();
     },
@@ -32,6 +31,7 @@ const fakeThis = {
 };
 
 const [rows] = await node.execute.call(fakeThis);
-assert.ok(rows.length >= 1, 'Expected at least 1 live sample record');
+assert.ok(rows.length === 1, 'Expected OpenAPI spec payload');
 assert.equal(rows[0].json.feed, 'seasonalhirefeed.com');
-console.log('PASS: PleasantFeeds n8n node compiled and returned ' + rows.length + ' live rows');
+assert.ok(rows[0].json.openapi, 'Expected openapi field');
+console.log(`PASS: PleasantFeeds n8n node v1.0.2 compiled and verified live REST spec (${rows[0].json.info?.title})`);
