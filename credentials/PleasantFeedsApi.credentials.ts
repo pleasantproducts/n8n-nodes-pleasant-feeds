@@ -3,11 +3,16 @@ import type {
   ICredentialTestRequest,
   ICredentialType,
   INodeProperties,
+  Icon,
 } from 'n8n-workflow';
 
 export class PleasantFeedsApi implements ICredentialType {
   name = 'pleasantFeedsApi';
   displayName = 'Pleasant Public-Record Feeds API';
+  icon: Icon = {
+    light: 'file:pleasantFeeds.svg',
+    dark: 'file:pleasantFeeds.svg',
+  };
   documentationUrl = 'https://newclinicfeed.com/openapi-public.json';
   properties: INodeProperties[] = [
     {
