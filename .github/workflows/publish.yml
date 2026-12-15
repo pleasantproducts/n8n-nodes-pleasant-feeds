@@ -1,0 +1,27 @@
+name: Publish to npm with Provenance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Ensure npm supports OIDC Trusted Publishing
+        run: npm install -g npm@latest
+      - name: Install, build, and test
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
+      - name: Publish with npm provenance
+        run: npm publish --provenance --access public
