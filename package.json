@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-pleasant-feeds",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "n8n community node for Pleasant Products LLC US public-record B2B lead feeds (7 live verticals: clinics, seasonal hiring, care facilities, building assets, site plans, storefronts, SEC Form D operating raises).",
   "keywords": [
     "n8n-community-node-package",
