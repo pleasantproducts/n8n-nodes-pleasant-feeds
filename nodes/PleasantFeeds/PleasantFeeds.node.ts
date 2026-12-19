@@ -31,7 +31,7 @@ export class PleasantFeeds implements INodeType {
     group: ['transform'],
     version: 1,
     usableAsTool: true,
-    subtitle: '={{$parameter["operation"] + " — " + $parameter["feedDomain"]}}',
+    subtitle: '={{$parameter["operation"] === "getFeedSpec" ? "Get Feed Spec — " + $parameter["feedDomain"] : "Get Filings"}}',
     description:
       'Fetch daily US public-record B2B opening, permit, healthcare, seasonal hiring, and SEC Form D filings across 7 live verticals.',
     defaults: {
@@ -80,6 +80,11 @@ export class PleasantFeeds implements INodeType {
         default: 'newclinicfeed.com',
         required: true,
         description: 'Target Pleasant Products public-record vertical',
+        displayOptions: {
+          show: {
+            operation: ['getFeedSpec'],
+          },
+        },
       },
       {
         displayName: 'Limit',
@@ -142,11 +147,12 @@ export class PleasantFeeds implements INodeType {
 
     for (let i = 0; i < items.length; i++) {
       const operation = this.getNodeParameter('operation', i) as string;
-      const feedDomain = this.getNodeParameter('feedDomain', i) as string;
-      const baseUrl = `https://${feedDomain}`;
 
       try {
         if (operation === 'getRecords') {
+          const credentials = await this.getCredentials('pleasantFeedsApi');
+          const feedDomain = String(credentials.feedDomain ?? 'newclinicfeed.com').trim();
+          const baseUrl = `https://${feedDomain}`;
           const limit = this.getNodeParameter('limit', i, 50) as number;
           const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
           const state = String(additional.state ?? '').trim();
@@ -180,6 +186,8 @@ export class PleasantFeeds implements INodeType {
             });
           }
         } else if (operation === 'getFeedSpec') {
+          const feedDomain = this.getNodeParameter('feedDomain', i) as string;
+          const baseUrl = `https://${feedDomain}`;
           const spec = (await this.helpers.httpRequest({
             method: 'GET',
             url: `${baseUrl}/openapi-public.json`,
